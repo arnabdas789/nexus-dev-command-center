@@ -1,52 +1,29 @@
-# ⚡ NEXUS — DEVELOPER COMMAND CENTER
+# 🚀 Nexus Dev Command Center
 
-Your personal developer dashboard. One screen. Multiple tools.
-
-[Live Demo](https://arnabdas789.github.io/nexus-dev-command-center/) | [GitHub Repository](https://github.com/arnabdas789/nexus-dev-command-center)
-
-## 🚀 About
-
-NEXUS is a browser-based developer command center combining useful information and productivity tools in one modern dashboard.
+Personal developer dashboard. Pure HTML, CSS and JavaScript.
+No framework, no build step.
 
 ## ✨ Features
+- 💬 Daily quote
+- ✅ Habit tracker
+- 📝 Quick notes, auto-saved
+- 🍅 Pomodoro timer
+- 🌦️ Live Kolkata weather
+- 🐙 Live GitHub stats
+- 📋 Todo list, auto-saved
+- 🎵 Lo-fi music
+- 🎨 Theme changer
 
-- 🕒 Live clock and date
-- 🐙 GitHub profile statistics
-- 📦 Latest 5 GitHub repositories
-- 🌦️ Location-based live weather
-- ✅ Interactive task manager
-- 🎨 Modern dark interface
+## ▶️ Run
+Open `index.html` in any browser. That is it.
 
-## 🛠️ Tech Stack
+## 🛠️ Built With
+- HTML5, CSS3, Vanilla JavaScript
+- Open-Meteo API for weather
+- GitHub API for stats
+- localStorage for notes and todos
 
-- HTML5, CSS3 and JavaScript
-- GitHub REST API
-- Open-Meteo Weather API
-- Browser Geolocation API
+## 👤 Author
+**Arnab Das** — [@arnabdas789](https://github.com/arnabdas789)
 
-## 💻 Run Locally
-
-```bash
-git clone https://github.com/arnabdas789/nexus-dev-command-center.git
-cd nexus-dev-command-center
-```
-
-Open `index.html` in your browser.
-
-## 🔐 Permissions
-
-- Weather requires browser location permission.
-- GitHub information comes from the public GitHub API.
-- Weather data comes from Open-Meteo.
-- Tasks are temporary and are not permanently saved.
-
-## 👨‍💻 Developer
-
-**Arnab Das**
-
-- GitHub: https://github.com/arnabdas789
-- Portfolio: https://arnabdas789.github.io/arnabdas789/portfolio/
-
----
-
-**NEXUS — BUILD. TRACK. CREATE.**
+⭐ Star this repo if you like it!
