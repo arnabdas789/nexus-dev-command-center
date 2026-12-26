@@ -163,8 +163,8 @@ footer{letter-spacing:2px;color:#8da6c5}
 <script>
 const $=id=>document.getElementById(id);
 function tick(){const d=new Date();$('time').textContent=d.toLocaleTimeString();$('date').textContent=d.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})}tick();setInterval(tick,1000);
-async function weather(lat,lon){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`);const d=await r.json();$('temp').textContent=Math.round(d.current.temperature_2m)+'°C';$('weather').textContent='Current conditions · Live';$('place').textContent='Your local area'}catch(e){$('weather').textContent='Weather unavailable'}}
-if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>weather(p.coords.latitude,p.coords.longitude),()=>{$('weather').textContent='Allow location for local weather'})}
+async function weather(lat,lon,place='Your local area'){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`);const d=await r.json();$('temp').textContent=Math.round(d.current.temperature_2m)+'°C';$('weather').textContent='Current conditions · Live';$('place').textContent=place}catch(e){$('weather').textContent='Weather unavailable'}}
+weather(22.5726,88.3639,'Kolkata, India');if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>weather(p.coords.latitude,p.coords.longitude),()=>{},{timeout:5000})}
 function saveTasks(){
  const items=[...document.querySelectorAll('#tasks .task')].map(d=>({
   text:d.querySelector('.task-info>span').textContent,
