@@ -16,6 +16,18 @@ main{max-width:1250px;margin:auto;padding:48px 24px}.eyebrow{color:var(--cyan);f
 .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}.card{background:linear-gradient(145deg,#131d30,#0e1421);border:1px solid var(--line);border-radius:18px;padding:23px;position:relative;overflow:hidden;transition:.25s}.card:hover{transform:translateY(-4px);border-color:#49617d;box-shadow:0 15px 40px #0005}.wide{grid-column:span 8}.side{grid-column:span 4}.third{grid-column:span 4}.half{grid-column:span 6}.card h3{font-size:14px;margin:0 0 20px;color:#cbd7eb}.tag{font-size:10px;color:var(--cyan);letter-spacing:1.5px}.profile{display:flex;align-items:center;gap:17px}.avatar{width:65px;height:65px;border-radius:18px;background:linear-gradient(135deg,var(--cyan),var(--purple));display:grid;place-items:center;color:#080b14;font:700 25px 'Space Grotesk'}.profile h2{margin:0 0 6px;font:700 23px 'Space Grotesk'}.profile p{margin:0;color:var(--muted);font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px}.stat{background:#ffffff06;border:1px solid #ffffff0c;border-radius:12px;padding:15px}.stat b{font:700 25px 'Space Grotesk';display:block}.stat small{color:var(--muted);font-size:11px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}.value{font:700 32px 'Space Grotesk';margin:8px 0}.muted{color:var(--muted);font-size:12px}.accent{color:var(--cyan)}.weather-icon{font-size:35px}.task{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #ffffff10;font-size:13px}.task:last-child{border:0}.task input{accent-color:var(--cyan);width:16px;height:16px}.task.done span{text-decoration:line-through;color:var(--muted)}.add{display:flex;gap:8px;margin-top:15px}.add input{min-width:0;flex:1;background:#080e19;border:1px solid var(--line);border-radius:9px;padding:11px;color:white;outline:none}.btn{background:var(--cyan);color:#07101a;border:0;border-radius:9px;padding:0 15px;font-weight:700;cursor:pointer}.repo{padding:13px 0;border-bottom:1px solid #ffffff10}.repo:last-child{border:0}.repo a{color:#eaf3ff;text-decoration:none;font-weight:600;font-size:13px}.repo p{color:var(--muted);font-size:11px;margin:6px 0}.repo small{color:var(--cyan)}.bar{height:7px;border-radius:9px;background:#253047;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;width:68%;background:linear-gradient(90deg,var(--cyan),var(--purple));border-radius:9px}.footer{text-align:center;color:#68748c;font-size:11px;padding:40px 0 15px;letter-spacing:1px}
 @media(max-width:760px){header{padding:0 20px}.hero{align-items:start;flex-direction:column}.clock{text-align:left}.wide,.side,.third,.half{grid-column:span 12}.stats{gap:7px}.stat{padding:12px 8px}.stat b{font-size:21px}main{padding:32px 16px}}
+
+/* NEXUS PRO visual upgrade */
+body{background:radial-gradient(ellipse at 10% 0%,#123456 0,transparent 42%),radial-gradient(ellipse at 90% 10%,#29184b 0,transparent 38%),#070b16!important;color:#edf6ff}
+header,.card{border:1px solid #29415f!important;border-radius:18px!important;box-shadow:0 12px 35px #0005!important}
+.card{background:linear-gradient(145deg,#14243b,#0d1729)!important;transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:#42e8ff!important}
+h1,h2,.logo{letter-spacing:1.5px}
+button,a{transition:all .2s}
+button:hover,a:hover{filter:brightness(1.2);transform:translateY(-2px)}
+.stat{color:#42e8ff!important;text-shadow:0 0 18px #42e8ff35}
+.repo{border-bottom:1px solid #29415f}
+footer{letter-spacing:2px;color:#8da6c5}
 </style>
 </head>
 <body>
@@ -29,7 +41,7 @@ main{max-width:1250px;margin:auto;padding:48px 24px}.eyebrow{color:var(--cyan);f
 </div>
 <div class="card side"><div class="row"><h3>LOCAL WEATHER</h3><span class="weather-icon">☁️</span></div><div class="value" id="temp">--°C</div><div id="weather" class="muted">Checking weather...</div><p class="muted" id="place">Location unavailable</p></div>
 <div class="card half"><div class="row"><h3>GITHUB REPOSITORIES</h3><span class="tag">LIVE DATA</span></div><div id="repoList"><p class="muted">Loading repositories...</p></div></div>
-<div class="card half"><div class="row"><h3>FOCUS & TASKS</h3><span class="tag">PRODUCTIVITY</span></div><div id="tasks">
+<div class="card half"><div class="row"><h3>FOCUS & TASKS</h3><span class="tag">PRODUCTIVITY</span></div><div id="taskCount" class="tag" style="margin:10px 0">0 / 3 completed</div><div id="tasks">
 <div class="task"><input type="checkbox"><span>Build something extraordinary</span></div>
 <div class="task"><input type="checkbox"><span>Push code to GitHub</span></div>
 <div class="task"><input type="checkbox"><span>Learn a new technology</span></div>
@@ -46,9 +58,26 @@ function tick(){const d=new Date();$('time').textContent=d.toLocaleTimeString();
 async function github(){try{const r=await fetch('https://api.github.com/users/arnabdas789');if(!r.ok)throw Error();const u=await r.json();$('followers').textContent=u.followers;$('repos').textContent=u.public_repos;$('following').textContent=u.following;const rr=await fetch('https://api.github.com/users/arnabdas789/repos?sort=updated&per_page=5');const repos=await rr.json();$('repoList').innerHTML=repos.map(x=>`<div class="repo"><a href="${x.html_url}" target="_blank">${x.name} ↗</a><p>${x.description||'No description yet'}</p><small>★ ${x.stargazers_count} &nbsp;⑂ ${x.forks_count}</small></div>`).join('')}catch(e){$('repoList').textContent='GitHub data unavailable. Try refreshing.'}}
 async function weather(lat,lon){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`);const d=await r.json();$('temp').textContent=Math.round(d.current.temperature_2m)+'°C';$('weather').textContent='Current conditions · Live';$('place').textContent='Your local area'}catch(e){$('weather').textContent='Weather unavailable'}}
 if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>weather(p.coords.latitude,p.coords.longitude),()=>{$('weather').textContent='Allow location for local weather'})}
-function addTask(){const input=$('taskInput');const value=input.value.trim();if(!value)return;const div=document.createElement('div');div.className='task';const cb=document.createElement('input');cb.type='checkbox';const span=document.createElement('span');span.textContent=value;cb.onchange=()=>div.classList.toggle('done',cb.checked);div.append(cb,span);$('tasks').append(div);input.value=''}
+function addTask(){const input=$('taskInput');const value=input.value.trim();if(!value)return;const div=document.createElement('div');div.className='task';const cb=document.createElement('input');cb.type='checkbox';const span=document.createElement('span');span.textContent=value;cb.onchange=()=>div.classList.toggle('done',cb.checked);const del=document.createElement('button');del.textContent='×';del.className='task-delete';del.type='button';div.append(cb,span,del);$('tasks').append(div);input.value='';updateTaskCount()}
 document.querySelectorAll('.task input').forEach(cb=>cb.onchange=()=>cb.parentElement.classList.toggle('done',cb.checked));
 $('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')addTask()});github();
+
+/* NEXUS PRO task manager */
+function updateTaskCount(){
+ const all=document.querySelectorAll('#tasks .task').length;
+ const done=document.querySelectorAll('#tasks .task.done').length;
+ const el=document.getElementById('taskCount');
+ if(el) el.textContent=done+' / '+all+' completed';
+}
+document.addEventListener('click',e=>{
+ if(e.target.classList.contains('task-delete')){
+  e.target.closest('.task').remove();
+  updateTaskCount();
+ }
+});
+document.addEventListener('change',e=>{
+ if(e.target.matches('#tasks input[type=checkbox]')) updateTaskCount();
+});
 </script>
 </body>
 </html>
