@@ -75,6 +75,24 @@ footer{letter-spacing:2px;color:#8da6c5}
 .analytics-note{font-size:11px;color:var(--muted);margin-top:15px}
 @media(max-width:650px){.analytics-grid{grid-template-columns:repeat(2,1fr)}.analytics-bottom{grid-template-columns:1fr}}
 
+
+/* NEXUS DEVELOPER INTELLIGENCE */
+.github-intelligence{grid-column:span 12}
+.github-metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;margin:18px 0}
+.github-metric{padding:19px;background:#ffffff08;border:1px solid #ffffff12;border-radius:13px;transition:.3s}
+.github-metric:hover{transform:translateY(-5px);border-color:var(--cyan);box-shadow:0 10px 28px #54e5ff18}
+.github-metric small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.3px}
+.github-metric strong{display:block;font:700 30px 'Space Grotesk';color:var(--cyan);margin-top:9px}
+.github-graph{margin-top:18px;padding:16px;background:#080e19;border:1px solid #29415f;border-radius:13px;overflow:hidden}
+.github-graph img{display:block;width:100%;height:auto;min-height:90px;object-fit:contain}
+.github-graph a{color:var(--cyan);font-size:11px;text-decoration:none}
+.github-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.github-subtitle{color:var(--muted);font-size:11px;margin:8px 0}
+.github-metric strong{transition:opacity .3s}
+@keyframes nexusGlow{0%,100%{box-shadow:0 0 0 #54e5ff00}50%{box-shadow:0 0 22px #54e5ff18}}
+.github-intelligence{animation:nexusGlow 4s ease-in-out infinite}
+@media(max-width:600px){.github-metrics{grid-template-columns:1fr 1fr}.github-metric{padding:13px}.github-metric strong{font-size:24px}}
+
 </style>
 </head>
 <body>
@@ -134,9 +152,60 @@ footer{letter-spacing:2px;color:#8da6c5}
    <h4>OVERALL PERFORMANCE</h4>
    <div class="value accent" id="anPercent">0%</div>
    <div class="analytics-track" style="height:10px"><i id="anProgress"></i></div>
-   <p class="analytics-note" id="anMessage">Add tasks and start making progress.</p>
+   <p class
+function animateGitHubNumber(id,value){
+ const el=$(id);
+ const target=Number(value)||0;
+ const duration=900;
+ const start=performance.now();
+ function frame(now){
+  const progress=Math.min((now-start)/duration,1);
+  const eased=1-Math.pow(1-progress,3);
+  el.textContent=Math.round(target*eased).toLocaleString();
+  if(progress<1)requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+}
+async function github(){
+ try{
+  const r=await fetch('https://api.github.com/users/arnabdas789');
+  if(!r.ok)throw Error('Profile API unavailable');
+  const u=await r.json();
+  $('followers').textContent=u.followers;
+  $('repos').textContent=u.public_repos;
+  $('following').textContent=u.following;
+
+  const rr=await fetch('https://api.github.com/users/arnabdas789/repos?sort=updated&per_page=100');
+  if(!rr.ok)throw Error('Repository API unavailable');
+  const repos=await rr.json();
+  if(!Array.isArray(repos))throw Error('Invalid repository data');
+
+  const stars=repos.reduce((sum,repo)=>sum+(repo.stargazers_count||0),0);
+  const forks=repos.reduce((sum,repo)=>sum+(repo.forks_count||0),0);
+  animateGitHubNumber('githubStars',stars);
+  animateGitHubNumber('githubForks',forks);
+  $('githubStatsStatus').textContent='Updated from '+repos.length+' public repositories.';
+
+  $('repoList').innerHTML=repos.slice(0,5).map(x=>
+   `<div class="repo"><a href="${x.html_url}" target="_blank" rel="noopener">${x.name} ↗</a><p>${x.description||'No description yet'}</p><small>★ ${x.stargazers_count} &nbsp;⑂ ${x.forks_count}</small></div>`
+  ).join('');
+ }catch(e){
+  $('repoList').textContent='GitHub data unavailable. Try refreshing.';
+  $('githubStatsStatus').textContent='Could not load repository statistics. Please refresh.';
+ }
+}
+
+CONTRIBUTION ACTIVITY</h3>
+   <a href="https://github.com/arnabdas789" target="_blank" rel="noopener">VIEW PROFILE ↗</a>
   </div>
+  <p class="github-subtitle">Public contribution history · GitHub</p>
+  <a href="https://github.com/arnabdas789" target="_blank" rel="noopener">
+   <img src="https://ghchart.rshah.org/54e5ff/arnabdas789"
+        alt="GitHub contribution graph for arnabdas789"
+        loading="lazy">
+  </a>
  </div>
+ <p class="analytics-note" id="githubStatsStatus">Loading public repository statistics...</p>
 </div>
 
 <div class="card third"><div class="tag">02 / DAILY FOCUS</div><h3 style="margin-top:15px">Stay consistent.</h3><div class="value accent">1% <span style="font-size:14px">better</span></div><p class="muted">Small progress every day creates extraordinary results.</p><div class="bar"><i></i></div></div>
