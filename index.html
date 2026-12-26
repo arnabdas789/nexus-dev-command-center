@@ -45,6 +45,16 @@ footer{letter-spacing:2px;color:#8da6c5}
 .task-form #taskInput{flex:1}
 .task.done .task-info span{text-decoration:line-through;color:#8995ad}
 @media(max-width:520px){.task-form{display:grid;grid-template-columns:1fr 1fr}.task-form #taskInput,.task-form button{grid-column:1/-1}}
+
+/* NEXUS TASK SEARCH AND PROGRESS */
+.task-dashboard{display:flex;gap:8px;margin:12px 0}
+.task-dashboard input,.task-dashboard select{min-width:0;flex:1;background:#080e19;color:white;border:1px solid #29415f;padding:10px;border-radius:8px}
+.task-progress{margin:14px 0}
+.task-progress-label{display:flex;justify-content:space-between;font-size:10px;color:#9aabc4;margin-bottom:7px}
+.task-progress-label b{color:var(--cyan)}
+.task-progress-track{height:7px;background:#ffffff14;border-radius:10px;overflow:hidden}
+.task-progress-track i{display:block;width:0;height:100%;background:var(--cyan);border-radius:10px;transition:width .3s}
+.task-hidden{display:none!important}
 </style>
 </head>
 <body>
@@ -59,6 +69,18 @@ footer{letter-spacing:2px;color:#8da6c5}
 <div class="card side"><div class="row"><h3>LOCAL WEATHER</h3><span class="weather-icon">☁️</span></div><div class="value" id="temp">--°C</div><div id="weather" class="muted">Checking weather...</div><p class="muted" id="place">Location unavailable</p></div>
 <div class="card half"><div class="row"><h3>GITHUB REPOSITORIES</h3><span class="tag">LIVE DATA</span></div><div id="repoList"><p class="muted">Loading repositories...</p></div></div>
 <div class="card half"><div class="row"><h3>FOCUS & TASKS</h3><span class="tag">PRODUCTIVITY</span></div><div class="task-tools"><div id="taskCount" class="tag">0 / 3 completed</div><button id="clearCompleted" class="task-clear" type="button">CLEAR COMPLETED</button></div>
+<div class="task-dashboard">
+ <input id="taskSearch" type="search" placeholder="Search tasks..." aria-label="Search tasks">
+ <select id="taskFilter" aria-label="Filter tasks">
+  <option value="all">All Tasks</option>
+  <option value="active">Active</option>
+  <option value="completed">Completed</option>
+ </select>
+</div>
+<div class="task-progress">
+ <div class="task-progress-label"><span>COMPLETION PROGRESS</span><b id="taskPercent">0%</b></div>
+ <div class="task-progress-track"><i id="taskProgressFill"></i></div>
+</div>
 <div class="add task-form">
 <input id="taskInput" placeholder="Add a new task..." aria-label="Task name">
 <select id="taskPriority" aria-label="Task priority"><option value="medium">Medium</option><option value="high">High</option><option value="low">Low</option></select>
@@ -205,6 +227,31 @@ document.addEventListener('change',e=>{
   updateTaskCount();saveTasks();
  }
 });
+
+/* NEXUS TASK FILTER ENGINE */
+function applyTaskFilters(){
+ const query=$('taskSearch').value.toLowerCase().trim();
+ const filter=$('taskFilter').value;
+ document.querySelectorAll('#tasks .task').forEach(task=>{
+  const name=task.querySelector('.task-info>span')?.textContent.toLowerCase()||'';
+  const done=task.classList.contains('done');
+  const matchesName=name.includes(query);
+  const matchesStatus=filter==='all'||(filter==='active'&&!done)||(filter==='completed'&&done);
+  task.classList.toggle('task-hidden',!(matchesName&&matchesStatus));
+ });
+}
+function updateTaskCount(){
+ const all=document.querySelectorAll('#tasks .task').length;
+ const done=document.querySelectorAll('#tasks .task.done').length;
+ $('taskCount').textContent=done+' / '+all+' completed';
+ const percent=all?Math.round(done/all*100):0;
+ $('taskPercent').textContent=percent+'%';
+ $('taskProgressFill').style.width=percent+'%';
+ applyTaskFilters();
+}
+$('taskSearch').addEventListener('input',applyTaskFilters);
+$('taskFilter').addEventListener('change',applyTaskFilters);
+updateTaskCount();
 </script>
 </body>
 </html>
