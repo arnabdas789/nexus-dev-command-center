@@ -28,6 +28,23 @@ button:hover,a:hover{filter:brightness(1.2);transform:translateY(-2px)}
 .stat{color:#42e8ff!important;text-shadow:0 0 18px #42e8ff35}
 .repo{border-bottom:1px solid #29415f}
 footer{letter-spacing:2px;color:#8da6c5}
+
+
+/* NEXUS TASK MANAGER PRO */
+.task-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0}
+.task-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.task-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.task-info span{overflow-wrap:anywhere}
+.task-meta{font-size:10px;color:#9aabc4}
+.priority.high{color:#ff8295}
+.priority.medium{color:#ffd477}
+.priority.low{color:#65e6ad}
+.task-edit,.task-clear{background:#ffffff0b;border:1px solid #ffffff25;color:#b9d5ed;padding:7px;border-radius:7px;font-size:10px}
+.task-delete{background:transparent;border:0;color:#ff8295;font-size:20px}
+.task-form select,.task-form input{background:#080e19;color:white;border:1px solid #29415f;padding:10px;border-radius:8px;min-width:0}
+.task-form #taskInput{flex:1}
+.task.done .task-info span{text-decoration:line-through;color:#8995ad}
+@media(max-width:520px){.task-form{display:grid;grid-template-columns:1fr 1fr}.task-form #taskInput,.task-form button{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -41,11 +58,17 @@ footer{letter-spacing:2px;color:#8da6c5}
 </div>
 <div class="card side"><div class="row"><h3>LOCAL WEATHER</h3><span class="weather-icon">☁️</span></div><div class="value" id="temp">--°C</div><div id="weather" class="muted">Checking weather...</div><p class="muted" id="place">Location unavailable</p></div>
 <div class="card half"><div class="row"><h3>GITHUB REPOSITORIES</h3><span class="tag">LIVE DATA</span></div><div id="repoList"><p class="muted">Loading repositories...</p></div></div>
-<div class="card half"><div class="row"><h3>FOCUS & TASKS</h3><span class="tag">PRODUCTIVITY</span></div><div id="taskCount" class="tag" style="margin:10px 0">0 / 3 completed</div><div id="tasks">
+<div class="card half"><div class="row"><h3>FOCUS & TASKS</h3><span class="tag">PRODUCTIVITY</span></div><div class="task-tools"><div id="taskCount" class="tag">0 / 3 completed</div><button id="clearCompleted" class="task-clear" type="button">CLEAR COMPLETED</button></div>
+<div class="add task-form">
+<input id="taskInput" placeholder="Add a new task..." aria-label="Task name">
+<select id="taskPriority" aria-label="Task priority"><option value="medium">Medium</option><option value="high">High</option><option value="low">Low</option></select>
+<input id="taskDue" type="date" aria-label="Due date">
+<button class="btn" onclick="addTask()">ADD</button>
+</div><div id="tasks">
 <div class="task"><input type="checkbox"><span>Build something extraordinary</span></div>
 <div class="task"><input type="checkbox"><span>Push code to GitHub</span></div>
 <div class="task"><input type="checkbox"><span>Learn a new technology</span></div>
-</div><div class="add"><input id="taskInput" placeholder="Add a new task..."><button class="btn" onclick="addTask()">ADD</button></div></div>
+</div></div>
 <div class="card third"><div class="tag">02 / DAILY FOCUS</div><h3 style="margin-top:15px">Stay consistent.</h3><div class="value accent">1% <span style="font-size:14px">better</span></div><p class="muted">Small progress every day creates extraordinary results.</p><div class="bar"><i></i></div></div>
 <div class="card third"><div class="tag">03 / QUICK ACCESS</div><h3 style="margin-top:15px">Developer links</h3><p><a style="color:var(--cyan)" href="https://github.com/arnabdas789" target="_blank">↗ GitHub Profile</a></p><p><a style="color:var(--cyan)" href="https://github.com/arnabdas789/nexus-dev-command-center" target="_blank">↗ NEXUS Repository</a></p></div>
 <div class="card third"><div class="tag">04 / SYSTEM</div><h3 style="margin-top:15px">All systems ready.</h3><div class="value" style="color:var(--green)">ONLINE</div><p class="muted">NEXUS dashboard initialized successfully.</p></div>
@@ -59,51 +82,128 @@ async function github(){try{const r=await fetch('https://api.github.com/users/ar
 async function weather(lat,lon){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`);const d=await r.json();$('temp').textContent=Math.round(d.current.temperature_2m)+'°C';$('weather').textContent='Current conditions · Live';$('place').textContent='Your local area'}catch(e){$('weather').textContent='Weather unavailable'}}
 if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>weather(p.coords.latitude,p.coords.longitude),()=>{$('weather').textContent='Allow location for local weather'})}
 function saveTasks(){
- localStorage.setItem('nexusTasks',JSON.stringify(
-  [...document.querySelectorAll('#tasks .task')].map(d=>({
-   text:d.querySelector('span').textContent,
-   done:d.classList.contains('done')
-  }))
- ));
+ const items=[...document.querySelectorAll('#tasks .task')].map(d=>({
+  text:d.querySelector('.task-info>span').textContent,
+  done:d.querySelector('input[type=checkbox]').checked,
+  priority:d.dataset.priority||'medium',
+  due:d.dataset.due||''
+ }));
+ localStorage.setItem('nexusTasks',JSON.stringify(items));
 }
-function renderTask(text,done=false){
- const div=document.createElement('div');div.className='task';
- const cb=document.createElement('input');cb.type='checkbox';cb.checked=done;
- const span=document.createElement('span');span.textContent=text;
- const del=document.createElement('button');del.textContent='×';del.className='task-delete';del.type='button';
- if(done)div.classList.add('done');
- div.append(cb,span,del);$('tasks').append(div);
-}
-function loadTasks(){
- const saved=localStorage.getItem('nexusTasks');
- if(saved===null){saveTasks();return}
- try{
-  const tasks=JSON.parse(saved);
-  $('tasks').innerHTML='';
-  tasks.forEach(t=>renderTask(t.text,t.done));
- }catch(e){localStorage.removeItem('nexusTasks')}
- updateTaskCount();
-}
-function addTask(){const input=$('taskInput');const value=input.value.trim();if(!value)return;const div=document.createElement('div');div.className='task';const cb=document.createElement('input');cb.type='checkbox';const span=document.createElement('span');span.textContent=value;cb.onchange=()=>div.classList.toggle('done',cb.checked);const del=document.createElement('button');del.textContent='×';del.className='task-delete';del.type='button';div.append(cb,span,del);$('tasks').append(div);input.value='';updateTaskCount();saveTasks()}
-document.querySelectorAll('.task input').forEach(cb=>cb.onchange=()=>cb.parentElement.classList.toggle('done',cb.checked));
-$('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')addTask()});github();
-loadTasks();
+function renderTask(item){
+ const t=typeof item==='string'?{text:item}:item;
+ const priority=['high','medium','low'].includes(t.priority)?t.priority:'medium';
+ const div=document.createElement('div');
+ div.className='task';
+ div.dataset.priority=priority;
+ div.dataset.due=t.due||'';
 
-/* NEXUS PRO task manager */
+ const cb=document.createElement('input');
+ cb.type='checkbox';cb.checked=!!t.done;
+
+ const info=document.createElement('div');
+ info.className='task-info';
+ const span=document.createElement('span');
+ span.textContent=t.text;
+
+ const meta=document.createElement('small');
+ meta.className='task-meta';
+ const badge=document.createElement('b');
+ badge.className='priority '+priority;
+ badge.textContent=priority.toUpperCase();
+ meta.append(badge);
+
+ if(t.due){
+  const due=document.createElement('span');
+  due.textContent='DUE '+t.due;
+  meta.append(due);
+ }
+ info.append(span,meta);
+
+ const edit=document.createElement('button');
+ edit.type='button';edit.className='task-edit';edit.textContent='EDIT';
+ const del=document.createElement('button');
+ del.type='button';del.className='task-delete';del.textContent='×';
+
+ if(t.done)div.classList.add('done');
+ div.append(cb,info,edit,del);
+ $('tasks').append(div);
+}
 function updateTaskCount(){
  const all=document.querySelectorAll('#tasks .task').length;
  const done=document.querySelectorAll('#tasks .task.done').length;
- const el=document.getElementById('taskCount');
- if(el) el.textContent=done+' / '+all+' completed';
+ $('taskCount').textContent=done+' / '+all+' completed';
 }
+function loadTasks(){
+ const saved=localStorage.getItem('nexusTasks');
+ let items=[];
+ if(saved!==null){
+  try{
+   const old=JSON.parse(saved);
+   if(!Array.isArray(old))throw Error('Invalid data');
+   items=old.filter(t=>t&&typeof t.text==='string'&&t.text.trim());
+  }catch(e){localStorage.removeItem('nexusTasks');}
+ }else{
+  items=[...document.querySelectorAll('#tasks .task')].map(d=>({
+   text:d.querySelector('span')?.textContent||'',
+   done:d.classList.contains('done'),
+   priority:'medium',due:''
+  })).filter(t=>t.text.trim());
+ }
+ $('tasks').innerHTML='';
+ items.forEach(renderTask);
+ saveTasks();
+ updateTaskCount();
+}
+function addTask(){
+ const input=$('taskInput');
+ const value=input.value.trim();
+ if(!value)return;
+ renderTask({
+  text:value,
+  done:false,
+  priority:$('taskPriority').value,
+  due:$('taskDue').value
+ });
+ input.value='';
+ $('taskDue').value='';
+ $('taskPriority').value='medium';
+ updateTaskCount();
+ saveTasks();
+}
+$('taskInput').addEventListener('keydown',e=>{
+ if(e.key==='Enter')addTask();
+});
+github();
+loadTasks();
+
 document.addEventListener('click',e=>{
- if(e.target.classList.contains('task-delete')){
-  e.target.closest('.task').remove();
+ const task=e.target.closest('.task');
+
+ if(e.target.closest('#clearCompleted')){
+  document.querySelectorAll('#tasks .task.done').forEach(t=>t.remove());
   updateTaskCount();saveTasks();
+  return;
+ }
+ if(!task)return;
+
+ if(e.target.classList.contains('task-delete')){
+  task.remove();updateTaskCount();saveTasks();
+ }
+ if(e.target.classList.contains('task-edit')){
+  const span=task.querySelector('.task-info>span');
+  const next=prompt('Edit task name:',span.textContent);
+  if(next!==null&&next.trim()){
+   span.textContent=next.trim();
+   saveTasks();
+  }
  }
 });
 document.addEventListener('change',e=>{
- if(e.target.matches('#tasks input[type=checkbox]')){e.target.parentElement.classList.toggle('done',e.target.checked);updateTaskCount();saveTasks();}
+ if(e.target.matches('#tasks input[type=checkbox]')){
+  e.target.closest('.task').classList.toggle('done',e.target.checked);
+  updateTaskCount();saveTasks();
+ }
 });
 </script>
 </body>
