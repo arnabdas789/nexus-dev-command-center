@@ -93,7 +93,17 @@ footer{letter-spacing:2px;color:#8da6c5}
 .github-intelligence{animation:nexusGlow 4s ease-in-out infinite}
 @media(max-width:600px){.github-metrics{grid-template-columns:1fr 1fr}.github-metric{padding:13px}.github-metric strong{font-size:24px}}
 
-</style>
+
+/* NEXUS FOCUS TIMER PRO */
+.focus-timer{grid-column:span 4;text-align:center}
+.focus-clock{font:700 48px 'Space Grotesk';color:var(--cyan);margin:20px 0}
+.focus-mode{font-size:10px;letter-spacing:2px;color:var(--muted)}
+.focus-actions{display:flex;justify-content:center;gap:10px;margin-top:15px}
+.focus-actions button{background:#ffffff0b;border:1px solid #ffffff25;color:white;border-radius:8px;padding:10px 16px}
+.focus-actions .primary{background:var(--cyan);color:#07101a}
+.focus-hint{font-size:11px;color:var(--muted)}
+@media(max-width:760px){.focus-timer{grid-column:span 12}}
+\n</style>
 </head>
 <body>
 <header><div class="logo">NEXUS<span>.</span></div><div class="status">● SYSTEM ONLINE</div></header>
@@ -154,7 +164,18 @@ footer{letter-spacing:2px;color:#8da6c5}
    <div class="analytics-track" style="height:10px"><i id="anProgress"></i></div>
    <p class="analytics-note" id="anMessage">Add tasks and start making progress.</p></div></div></div>
 <div class="card wide"><div class="row"><h3>GITHUB INTELLIGENCE</h3><span class="tag">LIVE DATA</span></div><div class="stats"><div class="stat"><b id="githubStars">--</b><small>TOTAL STARS</small></div><div class="stat"><b id="githubForks">--</b><small>TOTAL FORKS</small></div></div><h3 style="margin-top:20px">CONTRIBUTION ACTIVITY</h3><p class="muted">Public contribution history · GitHub</p><a href="https://github.com/arnabdas789" target="_blank" rel="noopener"><img src="https://ghchart.rshah.org/54e5ff/arnabdas789" alt="GitHub contribution graph" loading="lazy" style="width:100%;margin-top:12px"></a><p class="muted" id="githubStatsStatus">Loading public repository statistics...</p></div>
-<div class="card third"><div class="tag">02 / DAILY FOCUS</div><h3 style="margin-top:15px">Stay consistent.</h3><div class="value accent">1% <span style="font-size:14px">better</span></div><p class="muted">Small progress every day creates extraordinary results.</p><div class="bar"><i></i></div></div>
+
+<div class="card focus-timer">
+<h3>FOCUS TIMER</h3>
+<div class="focus-mode" id="focusMode">FOCUS SESSION · 25 MIN</div>
+<div class="focus-clock" id="focusClock">25:00</div>
+<div class="focus-actions">
+<button class="primary" id="focusStart" onclick="toggleFocusTimer()">START</button>
+<button onclick="resetFocusTimer()">RESET</button>
+</div>
+<p class="focus-hint" id="focusHint">Stay focused. Your break is 5 minutes.</p>
+</div>
+\n<div class="card third"><div class="tag">02 / DAILY FOCUS</div><h3 style="margin-top:15px">Stay consistent.</h3><div class="value accent">1% <span style="font-size:14px">better</span></div><p class="muted">Small progress every day creates extraordinary results.</p><div class="bar"><i></i></div></div>
 <div class="card third"><div class="tag">03 / QUICK ACCESS</div><h3 style="margin-top:15px">Developer links</h3><p><a style="color:var(--cyan)" href="https://github.com/arnabdas789" target="_blank">↗ GitHub Profile</a></p><p><a style="color:var(--cyan)" href="https://github.com/arnabdas789/nexus-dev-command-center" target="_blank">↗ NEXUS Repository</a></p></div>
 <div class="card third"><div class="tag">04 / SYSTEM</div><h3 style="margin-top:15px">All systems ready.</h3><div class="value" style="color:var(--green)">ONLINE</div><p class="muted">NEXUS dashboard initialized successfully.</p></div>
 </section>
@@ -385,6 +406,55 @@ async function github(){
  }
 }
 
-</script>
+
+/* NEXUS POMODORO FOCUS TIMER */
+let focusSeconds=1500,focusRunning=false;
+let focusInterval=null,focusBreak=false;
+
+function paintFocusTimer(){
+ const m=String(Math.floor(focusSeconds/60)).padStart(2,'0');
+ const s=String(focusSeconds%60).padStart(2,'0');
+ $('focusClock').textContent=m+':'+s;
+ $('focusMode').textContent=focusBreak?'BREAK SESSION · 5 MIN':'FOCUS SESSION · 25 MIN';
+ $('focusStart').textContent=focusRunning?'PAUSE':'START';
+}
+
+function toggleFocusTimer(){
+ if(focusRunning){
+  clearInterval(focusInterval);
+  focusInterval=null;
+  focusRunning=false;
+  $('focusHint').textContent='Timer paused.';
+  paintFocusTimer();
+  return;
+ }
+ focusRunning=true;
+ paintFocusTimer();
+ focusInterval=setInterval(()=>{
+  focusSeconds--;
+  if(focusSeconds<=0){
+   clearInterval(focusInterval);
+   focusInterval=null;
+   focusRunning=false;
+   focusBreak=!focusBreak;
+   focusSeconds=focusBreak?300:1500;
+   $('focusHint').textContent=focusBreak?'Focus complete! Take a break.':'Break complete! Start focusing.';
+  }
+  paintFocusTimer();
+ },1000);
+}
+
+function resetFocusTimer(){
+ clearInterval(focusInterval);
+ focusInterval=null;
+ focusRunning=false;
+ focusBreak=false;
+ focusSeconds=1500;
+ $('focusHint').textContent='Ready for a fresh session.';
+ paintFocusTimer();
+}
+
+paintFocusTimer();
+\n</script>
 </body>
 </html>
