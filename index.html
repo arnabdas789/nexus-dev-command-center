@@ -55,6 +55,26 @@ footer{letter-spacing:2px;color:#8da6c5}
 .task-progress-track{height:7px;background:#ffffff14;border-radius:10px;overflow:hidden}
 .task-progress-track i{display:block;width:0;height:100%;background:var(--cyan);border-radius:10px;transition:width .3s}
 .task-hidden{display:none!important}
+
+/* NEXUS ANALYTICS PRO */
+.analytics-card{grid-column:span 12}
+.analytics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+.analytics-stat{padding:17px;background:#ffffff08;border:1px solid #ffffff12;border-radius:13px;transition:.25s}
+.analytics-stat:hover{transform:translateY(-4px);border-color:var(--cyan);box-shadow:0 8px 25px #54e5ff18}
+.analytics-stat small{display:block;color:var(--muted);font-size:10px;letter-spacing:1px}
+.analytics-stat strong{display:block;font:700 29px 'Space Grotesk';margin-top:9px;color:var(--cyan)}
+.analytics-stat.pending strong{color:#ffd477}
+.analytics-stat.overdue strong{color:#ff8295}
+.analytics-stat.completed strong{color:var(--green)}
+.analytics-bottom{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.analytics-panel{background:#ffffff06;border:1px solid #ffffff10;border-radius:13px;padding:16px}
+.analytics-panel h4{margin:0 0 14px;font-size:11px;color:#cbd7eb;letter-spacing:1px}
+.analytics-line{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:12px 0 6px}
+.analytics-track{height:7px;border-radius:10px;background:#ffffff12;overflow:hidden}
+.analytics-track i{display:block;height:100%;width:0;border-radius:10px;transition:width .6s ease;background:linear-gradient(90deg,var(--cyan),var(--purple))}
+.analytics-note{font-size:11px;color:var(--muted);margin-top:15px}
+@media(max-width:650px){.analytics-grid{grid-template-columns:repeat(2,1fr)}.analytics-bottom{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -91,6 +111,34 @@ footer{letter-spacing:2px;color:#8da6c5}
 <div class="task"><input type="checkbox"><span>Push code to GitHub</span></div>
 <div class="task"><input type="checkbox"><span>Learn a new technology</span></div>
 </div></div>
+
+<div class="card analytics-card">
+ <div class="row"><h3>COMMAND ANALYTICS</h3><span class="tag">LIVE STATISTICS</span></div>
+ <div class="analytics-grid">
+  <div class="analytics-stat"><small>TOTAL TASKS</small><strong id="anTotal">0</strong></div>
+  <div class="analytics-stat completed"><small>COMPLETED</small><strong id="anDone">0</strong></div>
+  <div class="analytics-stat pending"><small>ACTIVE</small><strong id="anActive">0</strong></div>
+  <div class="analytics-stat overdue"><small>OVERDUE</small><strong id="anOverdue">0</strong></div>
+ </div>
+ <div class="analytics-bottom">
+  <div class="analytics-panel">
+   <h4>PRIORITY BREAKDOWN</h4>
+   <div class="analytics-line"><span>HIGH</span><b id="anHigh">0</b></div>
+   <div class="analytics-track"><i id="anHighBar"></i></div>
+   <div class="analytics-line"><span>MEDIUM</span><b id="anMedium">0</b></div>
+   <div class="analytics-track"><i id="anMediumBar"></i></div>
+   <div class="analytics-line"><span>LOW</span><b id="anLow">0</b></div>
+   <div class="analytics-track"><i id="anLowBar"></i></div>
+  </div>
+  <div class="analytics-panel">
+   <h4>OVERALL PERFORMANCE</h4>
+   <div class="value accent" id="anPercent">0%</div>
+   <div class="analytics-track" style="height:10px"><i id="anProgress"></i></div>
+   <p class="analytics-note" id="anMessage">Add tasks and start making progress.</p>
+  </div>
+ </div>
+</div>
+
 <div class="card third"><div class="tag">02 / DAILY FOCUS</div><h3 style="margin-top:15px">Stay consistent.</h3><div class="value accent">1% <span style="font-size:14px">better</span></div><p class="muted">Small progress every day creates extraordinary results.</p><div class="bar"><i></i></div></div>
 <div class="card third"><div class="tag">03 / QUICK ACCESS</div><h3 style="margin-top:15px">Developer links</h3><p><a style="color:var(--cyan)" href="https://github.com/arnabdas789" target="_blank">↗ GitHub Profile</a></p><p><a style="color:var(--cyan)" href="https://github.com/arnabdas789/nexus-dev-command-center" target="_blank">↗ NEXUS Repository</a></p></div>
 <div class="card third"><div class="tag">04 / SYSTEM</div><h3 style="margin-top:15px">All systems ready.</h3><div class="value" style="color:var(--green)">ONLINE</div><p class="muted">NEXUS dashboard initialized successfully.</p></div>
@@ -247,8 +295,37 @@ function updateTaskCount(){
  const percent=all?Math.round(done/all*100):0;
  $('taskPercent').textContent=percent+'%';
  $('taskProgressFill').style.width=percent+'%';
+ updateAnalytics();
  applyTaskFilters();
 }
+
+function updateAnalytics(){
+ const tasks=[...document.querySelectorAll('#tasks .task')];
+ const total=tasks.length;
+ const done=tasks.filter(t=>t.classList.contains('done')).length;
+ const active=total-done;
+ const today=new Date().toISOString().slice(0,10);
+ const overdue=tasks.filter(t=>!t.classList.contains('done')&&t.dataset.due&&t.dataset.due<today).length;
+ const priorities={high:0,medium:0,low:0};
+ tasks.forEach(t=>{
+  const priority=t.dataset.priority||'medium';
+  if(priorities[priority]!==undefined)priorities[priority]++;
+ });
+ const percent=total?Math.round(done/total*100):0;
+ $('anTotal').textContent=total;
+ $('anDone').textContent=done;
+ $('anActive').textContent=active;
+ $('anOverdue').textContent=overdue;
+ $('anPercent').textContent=percent+'%';
+ $('anProgress').style.width=percent+'%';
+ $('anMessage').textContent=total===0?'Add tasks and start making progress.':percent===100?'Excellent! All tasks completed.':done+' of '+total+' tasks completed. Keep going!';
+ ['high','medium','low'].forEach(level=>{
+  const count=priorities[level];
+  $('an'+level.charAt(0).toUpperCase()+level.slice(1)).textContent=count;
+  $('an'+level.charAt(0).toUpperCase()+level.slice(1)+'Bar').style.width=(total?count/total*100:0)+'%';
+ });
+}
+
 $('taskSearch').addEventListener('input',applyTaskFilters);
 $('taskFilter').addEventListener('change',applyTaskFilters);
 updateTaskCount();
