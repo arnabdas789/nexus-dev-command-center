@@ -176,7 +176,7 @@ footer{letter-spacing:2px;color:#8da6c5}
 </div>
 <p class="focus-hint" id="focusHint">Stay focused. Your break is 5 minutes.</p>
 </div>
-<div class="card third"><div class="tag">02 / DAILY FOCUS</div><h3 style="margin-top:15px">Stay consistent.</h3><div class="value accent">1% <span style="font-size:14px">better</span></div><p class="muted">Small progress every day creates extraordinary results.</p><div class="bar"><i></i></div></div>
+<div class="card third"><h3>DAILY QUOTE</h3><p id="nxQuote" style="font-size:18px;line-height:1.5"></p><p class="muted">- NEXUS</p></div><div class="card third"><h3>HABITS</h3><label><input type=checkbox> Coding</label><br><br><label><input type=checkbox> Exercise</label><br><br><label><input type=checkbox> Reading</label><br><br><label><input type=checkbox> Sleep early</label></div><div class="card third"><h3>QUICK NOTES</h3><textarea id=nxNotes placeholder="Write..." style="width:100%;height:100px;background:#ffffff0b;color:white;border:1px solid #ffffff25;border-radius:8px;padding:10px;box-sizing:border-box"></textarea></div><div class="card third"><div class="tag">02 / DAILY FOCUS</div><h3 style="margin-top:15px">Stay consistent.</h3><div class="value accent">1% <span style="font-size:14px">better</span></div><p class="muted">Small progress every day creates extraordinary results.</p><div class="bar"><i></i></div></div>
 <div class="card third"><div class="tag">03 / QUICK ACCESS</div><h3 style="margin-top:15px">Developer links</h3><p><a style="color:var(--cyan)" href="https://github.com/arnabdas789" target="_blank">↗ GitHub Profile</a></p><p><a style="color:var(--cyan)" href="https://github.com/arnabdas789/nexus-dev-command-center" target="_blank">↗ NEXUS Repository</a></p></div>
 <div class="card third"><div class="tag">04 / SYSTEM</div><h3 style="margin-top:15px">All systems ready.</h3><div class="value" style="color:var(--green)">ONLINE</div><p class="muted">NEXUS dashboard initialized successfully.</p></div>
 </section>
@@ -457,6 +457,8 @@ function resetFocusTimer(){
 
 paintFocusTimer();
 
+const q=['Small progress every day creates extraordinary results.','Discipline beats motivation.','First make it work, then make it beautiful.','Consistency is a superpower.','Done is better than perfect.','Code, learn, repeat.','Focus on one thing at a time.'];
+document.getElementById('nxQuote').textContent=q[new Date().getDate()%q.length];
 </script>
-</body>
+<script>nxNotes.value=localStorage.nxNotes||'';nxNotes.oninput=e=>localStorage.nxNotes=e.target.value</script></body>
 </html>
