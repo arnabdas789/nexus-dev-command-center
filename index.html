@@ -152,62 +152,8 @@ footer{letter-spacing:2px;color:#8da6c5}
    <h4>OVERALL PERFORMANCE</h4>
    <div class="value accent" id="anPercent">0%</div>
    <div class="analytics-track" style="height:10px"><i id="anProgress"></i></div>
-   <p class
-function animateGitHubNumber(id,value){
- const el=$(id);
- const target=Number(value)||0;
- const duration=900;
- const start=performance.now();
- function frame(now){
-  const progress=Math.min((now-start)/duration,1);
-  const eased=1-Math.pow(1-progress,3);
-  el.textContent=Math.round(target*eased).toLocaleString();
-  if(progress<1)requestAnimationFrame(frame);
- }
- requestAnimationFrame(frame);
-}
-async function github(){
- try{
-  const r=await fetch('https://api.github.com/users/arnabdas789');
-  if(!r.ok)throw Error('Profile API unavailable');
-  const u=await r.json();
-  $('followers').textContent=u.followers;
-  $('repos').textContent=u.public_repos;
-  $('following').textContent=u.following;
-
-  const rr=await fetch('https://api.github.com/users/arnabdas789/repos?sort=updated&per_page=100');
-  if(!rr.ok)throw Error('Repository API unavailable');
-  const repos=await rr.json();
-  if(!Array.isArray(repos))throw Error('Invalid repository data');
-
-  const stars=repos.reduce((sum,repo)=>sum+(repo.stargazers_count||0),0);
-  const forks=repos.reduce((sum,repo)=>sum+(repo.forks_count||0),0);
-  animateGitHubNumber('githubStars',stars);
-  animateGitHubNumber('githubForks',forks);
-  $('githubStatsStatus').textContent='Updated from '+repos.length+' public repositories.';
-
-  $('repoList').innerHTML=repos.slice(0,5).map(x=>
-   `<div class="repo"><a href="${x.html_url}" target="_blank" rel="noopener">${x.name} ↗</a><p>${x.description||'No description yet'}</p><small>★ ${x.stargazers_count} &nbsp;⑂ ${x.forks_count}</small></div>`
-  ).join('');
- }catch(e){
-  $('repoList').textContent='GitHub data unavailable. Try refreshing.';
-  $('githubStatsStatus').textContent='Could not load repository statistics. Please refresh.';
- }
-}
-
-CONTRIBUTION ACTIVITY</h3>
-   <a href="https://github.com/arnabdas789" target="_blank" rel="noopener">VIEW PROFILE ↗</a>
-  </div>
-  <p class="github-subtitle">Public contribution history · GitHub</p>
-  <a href="https://github.com/arnabdas789" target="_blank" rel="noopener">
-   <img src="https://ghchart.rshah.org/54e5ff/arnabdas789"
-        alt="GitHub contribution graph for arnabdas789"
-        loading="lazy">
-  </a>
- </div>
- <p class="analytics-note" id="githubStatsStatus">Loading public repository statistics...</p>
-</div>
-
+   <p class="analytics-note" id="anMessage">Add tasks and start making progress.</p></div></div></div>
+<div class="card wide"><div class="row"><h3>GITHUB INTELLIGENCE</h3><span class="tag">LIVE DATA</span></div><div class="stats"><div class="stat"><b id="githubStars">--</b><small>TOTAL STARS</small></div><div class="stat"><b id="githubForks">--</b><small>TOTAL FORKS</small></div></div><h3 style="margin-top:20px">CONTRIBUTION ACTIVITY</h3><p class="muted">Public contribution history · GitHub</p><a href="https://github.com/arnabdas789" target="_blank" rel="noopener"><img src="https://ghchart.rshah.org/54e5ff/arnabdas789" alt="GitHub contribution graph" loading="lazy" style="width:100%;margin-top:12px"></a><p class="muted" id="githubStatsStatus">Loading public repository statistics...</p></div>
 <div class="card third"><div class="tag">02 / DAILY FOCUS</div><h3 style="margin-top:15px">Stay consistent.</h3><div class="value accent">1% <span style="font-size:14px">better</span></div><p class="muted">Small progress every day creates extraordinary results.</p><div class="bar"><i></i></div></div>
 <div class="card third"><div class="tag">03 / QUICK ACCESS</div><h3 style="margin-top:15px">Developer links</h3><p><a style="color:var(--cyan)" href="https://github.com/arnabdas789" target="_blank">↗ GitHub Profile</a></p><p><a style="color:var(--cyan)" href="https://github.com/arnabdas789/nexus-dev-command-center" target="_blank">↗ NEXUS Repository</a></p></div>
 <div class="card third"><div class="tag">04 / SYSTEM</div><h3 style="margin-top:15px">All systems ready.</h3><div class="value" style="color:var(--green)">ONLINE</div><p class="muted">NEXUS dashboard initialized successfully.</p></div>
@@ -217,7 +163,6 @@ CONTRIBUTION ACTIVITY</h3>
 <script>
 const $=id=>document.getElementById(id);
 function tick(){const d=new Date();$('time').textContent=d.toLocaleTimeString();$('date').textContent=d.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})}tick();setInterval(tick,1000);
-async function github(){try{const r=await fetch('https://api.github.com/users/arnabdas789');if(!r.ok)throw Error();const u=await r.json();$('followers').textContent=u.followers;$('repos').textContent=u.public_repos;$('following').textContent=u.following;const rr=await fetch('https://api.github.com/users/arnabdas789/repos?sort=updated&per_page=5');const repos=await rr.json();$('repoList').innerHTML=repos.map(x=>`<div class="repo"><a href="${x.html_url}" target="_blank">${x.name} ↗</a><p>${x.description||'No description yet'}</p><small>★ ${x.stargazers_count} &nbsp;⑂ ${x.forks_count}</small></div>`).join('')}catch(e){$('repoList').textContent='GitHub data unavailable. Try refreshing.'}}
 async function weather(lat,lon){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`);const d=await r.json();$('temp').textContent=Math.round(d.current.temperature_2m)+'°C';$('weather').textContent='Current conditions · Live';$('place').textContent='Your local area'}catch(e){$('weather').textContent='Weather unavailable'}}
 if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>weather(p.coords.latitude,p.coords.longitude),()=>{$('weather').textContent='Allow location for local weather'})}
 function saveTasks(){
@@ -398,6 +343,48 @@ function updateAnalytics(){
 $('taskSearch').addEventListener('input',applyTaskFilters);
 $('taskFilter').addEventListener('change',applyTaskFilters);
 updateTaskCount();
+function animateGitHubNumber(id,value){
+ const el=$(id);
+ const target=Number(value)||0;
+ const duration=900;
+ const start=performance.now();
+ function frame(now){
+  const progress=Math.min((now-start)/duration,1);
+  const eased=1-Math.pow(1-progress,3);
+  el.textContent=Math.round(target*eased).toLocaleString();
+  if(progress<1)requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+}
+async function github(){
+ try{
+  const r=await fetch('https://api.github.com/users/arnabdas789');
+  if(!r.ok)throw Error('Profile API unavailable');
+  const u=await r.json();
+  $('followers').textContent=u.followers;
+  $('repos').textContent=u.public_repos;
+  $('following').textContent=u.following;
+
+  const rr=await fetch('https://api.github.com/users/arnabdas789/repos?sort=updated&per_page=100');
+  if(!rr.ok)throw Error('Repository API unavailable');
+  const repos=await rr.json();
+  if(!Array.isArray(repos))throw Error('Invalid repository data');
+
+  const stars=repos.reduce((sum,repo)=>sum+(repo.stargazers_count||0),0);
+  const forks=repos.reduce((sum,repo)=>sum+(repo.forks_count||0),0);
+  animateGitHubNumber('githubStars',stars);
+  animateGitHubNumber('githubForks',forks);
+  $('githubStatsStatus').textContent='Updated from '+repos.length+' public repositories.';
+
+  $('repoList').innerHTML=repos.slice(0,5).map(x=>
+   `<div class="repo"><a href="${x.html_url}" target="_blank" rel="noopener">${x.name} ↗</a><p>${x.description||'No description yet'}</p><small>★ ${x.stargazers_count} &nbsp;⑂ ${x.forks_count}</small></div>`
+  ).join('');
+ }catch(e){
+  $('repoList').textContent='GitHub data unavailable. Try refreshing.';
+  $('githubStatsStatus').textContent='Could not load repository statistics. Please refresh.';
+ }
+}
+
 </script>
 </body>
 </html>
