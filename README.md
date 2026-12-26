@@ -1,5 +1,9 @@
 # 🚀 Nexus Dev Command Center
 
+🚀 **Live Demo:** https://arnabdas789.github.io/nexus-dev-command-center/
+
+[Screenshot](https://image.thum.io/get/width/800/https://arnabdas789.github.io/nexus-dev-command-center/)
+
 Personal developer dashboard. Pure HTML, CSS and JavaScript.
 No framework, no build step.
 
