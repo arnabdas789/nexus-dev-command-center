@@ -180,6 +180,24 @@ footer{letter-spacing:2px;color:#8da6c5}
 <div class="card third"><h3>DAILY QUOTE</h3><p id="nxQuote" style="font-size:18px;line-height:1.5"></p><p class="muted">- NEXUS</p></div><div class="card third"><h3>HABITS</h3><label><input type=checkbox> Coding</label><br><br><label><input type=checkbox> Exercise</label><br><br><label><input type=checkbox> Reading</label><br><br><label><input type=checkbox> Sleep early</label></div><div class="card third"><h3>QUICK NOTES</h3><textarea id=nxNotes placeholder="Write..." style="width:100%;height:100px;background:#ffffff0b;color:white;border:1px solid #ffffff25;border-radius:8px;padding:10px;box-sizing:border-box"></textarea></div><div class="card third"><h3>POMODORO</h3><h1 id=nxPom>25:00</h1><button onclick=nxStart()>Start</button> <button onclick=nxReset()>Reset</button></div><div class="card third"><h3>KOLKATA WEATHER</h3><h1 id=nxTemp>--°C</h1><p id=nxWind>Loading...</p></div><div class="card third"><h3>GITHUB</h3><h1 id=nxRepos>--</h1><p id=nxFol>Loading...</p></div><div class="card third"><h3>TODO</h3><input id=nxIn placeholder="New task" style="width:65%;padding:8px;border-radius:8px"> <button onclick=nxAdd()>Add</button><ul id=nxList></ul></div><div class="card third"><h3>LO-FI MUSIC</h3><p>Groove Salad Radio</p><audio controls style="width:100%" src="https://ice1.somafm.com/groovesalad-128-mp3"></audio></div><div class="card third"><h3>THEME</h3><button onclick=nxTheme()>Change 🎨</button></div><div class="card third"><div class="tag">02 / DAILY FOCUS</div><h3 style="margin-top:15px">Stay consistent.</h3><div class="value accent">1% <span style="font-size:14px">better</span></div><p class="muted">Small progress every day creates extraordinary results.</p><div class="bar"><i></i></div></div>
 <div class="card third"><div class="tag">03 / QUICK ACCESS</div><h3 style="margin-top:15px">Developer links</h3><p><a style="color:var(--cyan)" href="https://github.com/arnabdas789" target="_blank">↗ GitHub Profile</a></p><p><a style="color:var(--cyan)" href="https://github.com/arnabdas789/nexus-dev-command-center" target="_blank">↗ NEXUS Repository</a></p></div>
 <div class="card third"><div class="tag">04 / SYSTEM</div><h3 style="margin-top:15px">All systems ready.</h3><div class="value" style="color:var(--green)">ONLINE</div><p class="muted">NEXUS dashboard initialized successfully.</p></div>
+
+<div class="card third" id="nxBackup">
+<h3>BACKUP & CONTROL CENTER</h3>
+<p>Protect your tasks, notes and quick todos.</p>
+<button type="button" onclick="nxExport()">Export Backup</button>
+<button type="button" onclick="document.getElementById('nxImportFile').click()">Restore Backup</button>
+<input id="nxImportFile" type="file" accept=".json,application/json" hidden>
+<p id="nxBackupStatus" aria-live="polite">Backup system ready.</p>
+<hr>
+<h3>SMART TASK SORT</h3>
+<select id="nxSort" style="padding:9px;border-radius:8px">
+<option value="priority">Priority</option>
+<option value="due">Due Date</option>
+<option value="name">Task Name</option>
+</select>
+<button type="button" onclick="nxSortTasks()">Sort Tasks</button>
+<p>Shortcuts: Ctrl + Enter = Add task · Ctrl + K = Search · Escape = Clear search</p>
+</div>
 </section>
 <div class="footer">NEXUS COMMAND CENTER · BUILT BY ARNAB DAS · 2026</div>
 </main>
@@ -574,5 +592,122 @@ function nxDel(index){
  nxDraw();
 }
 nxDraw();
-</script><script>let h=0;function nxTheme(){h+=60;document.body.style.filter='hue-rotate('+h+'deg)'}</script></body>
+</script><script>let h=0;function nxTheme(){h+=60;document.body.style.filter='hue-rotate('+h+'deg)'}</script>
+<script>
+/* NEXUS SMART BACKUP SYSTEM */
+function nxExport(){
+ try{
+  const backup={
+   app:'NEXUS DEV COMMAND CENTER',
+   version:1,
+   exportedAt:new Date().toISOString(),
+   nexusTasks:JSON.parse(localStorage.getItem('nexusTasks')||'[]'),
+   nxTodo:JSON.parse(localStorage.getItem('nxTodo')||'[]'),
+   nxNotes:localStorage.getItem('nxNotes')||''
+  };
+
+  if(!Array.isArray(backup.nexusTasks)||!Array.isArray(backup.nxTodo))
+   throw Error('Invalid stored data');
+
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='nexus-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $('nxBackupStatus').textContent='Backup exported successfully.';
+ }catch(e){
+  $('nxBackupStatus').textContent='Export failed: '+e.message;
+ }
+}
+
+$('nxImportFile').addEventListener('change',async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+
+ try{
+  if(file.size>2*1024*1024)throw Error('File exceeds 2 MB');
+
+  const data=JSON.parse(await file.text());
+
+  if(data.app!=='NEXUS DEV COMMAND CENTER'||data.version!==1)
+   throw Error('Unsupported backup format');
+
+  if(!Array.isArray(data.nexusTasks)||!Array.isArray(data.nxTodo))
+   throw Error('Invalid task data');
+
+  if(typeof data.nxNotes!=='string')
+   throw Error('Invalid notes data');
+
+  const validTasks=data.nexusTasks.every(t=>
+   t&&typeof t.text==='string'&&t.text.trim()&&
+   typeof t.done==='boolean'&&
+   ['high','medium','low'].includes(t.priority)&&
+   typeof t.due==='string'
+  );
+
+  if(!validTasks||!data.nxTodo.every(t=>typeof t==='string'))
+   throw Error('Backup contains invalid entries');
+
+  if(!confirm('Restore backup? Current saved data will be replaced.'))
+   return;
+
+  localStorage.setItem('nexusTasks',JSON.stringify(data.nexusTasks));
+  localStorage.setItem('nxTodo',JSON.stringify(data.nxTodo));
+  localStorage.setItem('nxNotes',data.nxNotes);
+
+  $('nxBackupStatus').textContent='Restore successful. Reloading...';
+  location.reload();
+
+ }catch(err){
+  $('nxBackupStatus').textContent='Restore failed: '+err.message;
+ }finally{
+  e.target.value='';
+ }
+});
+
+/* NEXUS TASK SORT ENGINE */
+function nxSortTasks(){
+ const list=$('tasks');
+ const items=[...list.querySelectorAll('.task')];
+ const mode=$('nxSort').value;
+
+ items.sort((a,b)=>{
+  if(mode==='name'){
+   return a.querySelector('.task-info>span').textContent.localeCompare(
+    b.querySelector('.task-info>span').textContent
+   );
+  }
+  if(mode==='due'){
+   return (a.dataset.due||'9999').localeCompare(b.dataset.due||'9999');
+  }
+  const rank={high:0,medium:1,low:2};
+  return (rank[a.dataset.priority]??1)-(rank[b.dataset.priority]??1);
+ });
+
+ items.forEach(item=>list.append(item));
+ saveTasks();
+ applyTaskFilters();
+}
+
+/* NEXUS KEYBOARD SHORTCUTS */
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey&&e.key==='Enter'){
+  e.preventDefault();
+  $('taskInput').focus();
+  addTask();
+ }
+ if(e.ctrlKey&&e.key.toLowerCase()==='k'){
+  e.preventDefault();
+  $('taskSearch').focus();
+ }
+ if(e.key==='Escape'&&document.activeElement===$('taskSearch')){
+  $('taskSearch').value='';
+  applyTaskFilters();
+ }
+});
+</script>
+
+</body>
 </html>
