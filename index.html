@@ -185,8 +185,29 @@ footer{letter-spacing:2px;color:#8da6c5}
 <script>
 const $=id=>document.getElementById(id);
 function tick(){const d=new Date();$('time').textContent=d.toLocaleTimeString();$('date').textContent=d.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})}tick();setInterval(tick,1000);
-async function weather(lat,lon,place='Your local area'){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`);const d=await r.json();$('temp').textContent=Math.round(d.current.temperature_2m)+'°C';$('weather').textContent='Current conditions · Live';$('place').textContent=place}catch(e){$('weather').textContent='Weather unavailable'}}
-weather(22.5726,88.3639,'Kolkata, India');if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>weather(p.coords.latitude,p.coords.longitude),()=>{},{timeout:5000})}
+async function weather(lat,lon,place='Your local area'){
+ try{
+  const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`);
+  if(!r.ok)throw Error('Weather API unavailable');
+  const d=await r.json();
+  const temp=d?.current?.temperature_2m;
+  if(typeof temp!=='number'||!Number.isFinite(temp))throw Error('Invalid weather data');
+  $('temp').textContent=Math.round(temp)+'°C';
+  $('weather').textContent='Current conditions · Live';
+  $('place').textContent=place;
+ }catch(e){
+  $('weather').textContent='Weather unavailable';
+  $('temp').textContent='--°C';
+ }
+}
+weather(22.5726,88.3639,'Kolkata, India');
+if(navigator.geolocation){
+ navigator.geolocation.getCurrentPosition(
+  p=>weather(p.coords.latitude,p.coords.longitude),
+  ()=>{},
+  {timeout:5000}
+ );
+}
 function saveTasks(){
  const items=[...document.querySelectorAll('#tasks .task')].map(d=>({
   text:d.querySelector('.task-info>span').textContent,
@@ -398,9 +419,31 @@ async function github(){
   animateGitHubNumber('githubForks',forks);
   $('githubStatsStatus').textContent='Updated from '+repos.length+' public repositories.';
 
-  $('repoList').innerHTML=repos.slice(0,5).map(x=>
-   `<div class="repo"><a href="${x.html_url}" target="_blank" rel="noopener">${x.name} ↗</a><p>${x.description||'No description yet'}</p><small>★ ${x.stargazers_count} &nbsp;⑂ ${x.forks_count}</small></div>`
-  ).join('');
+  const list=$('repoList');
+  list.replaceChildren();
+  repos.slice(0,5).forEach(repo=>{
+   const card=document.createElement('div');
+   card.className='repo';
+
+   const link=document.createElement('a');
+   try{
+    const url=new URL(repo.html_url);
+    if(url.protocol!=='https:'||url.hostname!=='github.com')return;
+    link.href=url.href;
+   }catch(e){return}
+   link.target='_blank';
+   link.rel='noopener noreferrer';
+   link.textContent=String(repo.name||'Repository')+' ↗';
+
+   const description=document.createElement('p');
+   description.textContent=String(repo.description||'No description yet');
+
+   const stats=document.createElement('small');
+   stats.textContent='★ '+(Number(repo.stargazers_count)||0)+' ⑂ '+(Number(repo.forks_count)||0);
+
+   card.append(link,description,stats);
+   list.append(card);
+  });
  }catch(e){
   $('repoList').textContent='GitHub data unavailable. Try refreshing.';
   $('githubStatsStatus').textContent='Could not load repository statistics. Please refresh.';
@@ -460,5 +503,75 @@ paintFocusTimer();
 const q=['Small progress every day creates extraordinary results.','Discipline beats motivation.','First make it work, then make it beautiful.','Consistency is a superpower.','Done is better than perfect.','Code, learn, repeat.','Focus on one thing at a time.'];
 document.getElementById('nxQuote').textContent=q[new Date().getDate()%q.length];
 </script>
-<script>nxNotes.value=localStorage.nxNotes||'';nxNotes.oninput=e=>localStorage.nxNotes=e.target.value</script><script>let t=1500,i;function nxShow(){nxPom.textContent=String(t/60|0).padStart(2,0)+':'+String(t%60).padStart(2,0)}function nxStart(){clearInterval(i);i=setInterval(()=>{if(t>0)t--;nxShow()},1000)}function nxReset(){clearInterval(i);t=1500;nxShow()}</script><script>fetch('https://api.open-meteo.com/v1/forecast?latitude=22.57&longitude=88.36&current=temperature_2m,wind_speed_10m').then(r=>r.json()).then(d=>{nxTemp.textContent=d.current.temperature_2m+'°C';nxWind.textContent='Wind '+d.current.wind_speed_10m+' km/h'})</script><script>fetch('https://api.github.com/users/arnabdas789').then(r=>r.json()).then(d=>{nxRepos.textContent=d.public_repos+' Repos';nxFol.textContent=d.followers+' Followers · '+d.following+' Following'})</script><script>let a=JSON.parse(localStorage.nxTodo||'[]');function nxDraw(){nxList.innerHTML=a.map((x,i)=>'<li>'+x+' <button onclick=nxDel('+i+')>x</button></li>').join('');localStorage.nxTodo=JSON.stringify(a)}function nxAdd(){if(nxIn.value)a.push(nxIn.value);nxIn.value='';nxDraw()}function nxDel(i){a.splice(i,1);nxDraw()}nxDraw()</script><script>let h=0;function nxTheme(){h+=60;document.body.style.filter='hue-rotate('+h+'deg)'}</script></body>
+<script>nxNotes.value=localStorage.nxNotes||'';nxNotes.oninput=e=>localStorage.nxNotes=e.target.value</script><script>let t=1500,i;function nxShow(){nxPom.textContent=String(t/60|0).padStart(2,0)+':'+String(t%60).padStart(2,0)}function nxStart(){clearInterval(i);i=setInterval(()=>{if(t>0)t--;nxShow()},1000)}function nxReset(){clearInterval(i);t=1500;nxShow()}</script><script>
+(async()=>{
+ const temp=document.getElementById('nxTemp');
+ const wind=document.getElementById('nxWind');
+ try{
+  const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=22.57&longitude=88.36&current=temperature_2m,wind_speed_10m');
+  if(!r.ok)throw Error('Weather request failed');
+  const d=await r.json();
+  const c=d?.current;
+  if(typeof c?.temperature_2m!=='number'||typeof c?.wind_speed_10m!=='number')throw Error('Invalid weather data');
+  temp.textContent=c.temperature_2m+'°C';
+  wind.textContent='Wind '+c.wind_speed_10m+' km/h';
+ }catch(e){
+  temp.textContent='--°C';
+  wind.textContent='Weather unavailable';
+ }
+})();
+</script><script>
+(async()=>{
+ const repos=document.getElementById('nxRepos');
+ const followers=document.getElementById('nxFol');
+ try{
+  const r=await fetch('https://api.github.com/users/arnabdas789');
+  if(!r.ok)throw Error('GitHub request failed');
+  const d=await r.json();
+  if(!Number.isFinite(d.public_repos)||!Number.isFinite(d.followers)||!Number.isFinite(d.following))throw Error('Invalid GitHub data');
+  repos.textContent=d.public_repos+' Repos';
+  followers.textContent=d.followers+' Followers · '+d.following+' Following';
+ }catch(e){
+  repos.textContent='Unavailable';
+  followers.textContent='GitHub data unavailable';
+ }
+})();
+</script><script>
+let nxTodoItems=[];
+try{
+ const saved=JSON.parse(localStorage.getItem('nxTodo')||'[]');
+ if(Array.isArray(saved))nxTodoItems=saved.filter(x=>typeof x==='string');
+}catch(e){
+ nxTodoItems=[];
+}
+function nxDraw(){
+ const list=document.getElementById('nxList');
+ list.replaceChildren();
+ nxTodoItems.forEach((item,index)=>{
+  const li=document.createElement('li');
+  const label=document.createElement('span');
+  label.textContent=item;
+  const del=document.createElement('button');
+  del.type='button';
+  del.textContent='×';
+  del.addEventListener('click',()=>nxDel(index));
+  li.append(label,del);
+  list.append(li);
+ });
+ try{localStorage.setItem('nxTodo',JSON.stringify(nxTodoItems));}catch(e){}
+}
+function nxAdd(){
+ const input=document.getElementById('nxIn');
+ const value=input.value.trim();
+ if(value)nxTodoItems.push(value);
+ input.value='';
+ nxDraw();
+}
+function nxDel(index){
+ if(!Number.isInteger(index)||index<0||index>=nxTodoItems.length)return;
+ nxTodoItems.splice(index,1);
+ nxDraw();
+}
+nxDraw();
+</script><script>let h=0;function nxTheme(){h+=60;document.body.style.filter='hue-rotate('+h+'deg)'}</script></body>
 </html>

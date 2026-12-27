@@ -1,11 +1,28 @@
-name: ArnabX Fleet Verification CI
+name: NEXUS Automated Verification
+
 on:
   push:
-    branches: [ main ]
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
-  verify-node:
+  verify:
+    name: HTML and JavaScript Security Checks
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v5
-      - run: echo "✅ Node Verified in ARNABX-OS v13.0 Global Mesh"
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify NEXUS
+        run: python3 scripts/verify.py

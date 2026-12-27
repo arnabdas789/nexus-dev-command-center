@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS Master Test</title>
+<style>
+body{font:16px Arial;background:#101827;color:white;padding:18px}
+h2{color:#64d8ff}
+button{padding:12px 18px;border:0;border-radius:8px}
+#results{line-height:2}
+iframe{width:100%;height:500px;border:1px solid #567;border-radius:10px;background:white}
+.pass{color:#66e6a1}.fail{color:#ff7777}.wait{color:#ffd36a}
+</style>
+</head>
+<body>
+<h2>NEXUS MASTER TEST</h2>
+<p id="status">Loading website...</p>
+<div id="results"></div>
+<iframe id="app" src="index.html"></iframe>
+<script>
+const frame=document.getElementById('app');
+const results=document.getElementById('results');
+const status=document.getElementById('status');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function report(name,ok,detail=''){
+ const line=document.createElement('p');
+ line.className=ok?'pass':'fail';
+ line.textContent=(ok?'PASS: ':'FAIL: ')+name+(detail?' — '+detail:'');
+ results.appendChild(line);
+}
+function loadFrame(){
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(Error('Website load timeout')),15000);
+  frame.onload=()=>{clearTimeout(timer);resolve()};
+  frame.src='index.html?test='+Date.now();
+ });
+}
+(async()=>{
+ let w, original, marker='NEXUS_AUTO_TEST_'+Date.now();
+ try{
+  await new Promise((resolve,reject)=>{
+   frame.onload=resolve;
+   setTimeout(()=>reject(Error('Initial load timeout')),15000);
+  });
+  w=frame.contentWindow;
+  const d=w.document;
+  original={};
+  for(let i=0;i<w.localStorage.length;i++){
+   const k=w.localStorage.key(i);
+   original[k]=w.localStorage.getItem(k);
+  }
+
+  report('Website loaded',!!d.getElementById('tasks'));
+
+  // Todo add + persistence
+  try{
+   const input=d.getElementById('taskInput');
+   input.value=marker;
+   w.addTask();
+   const added=d.getElementById('tasks').textContent.includes(marker);
+   await loadFrame();
+   w=frame.contentWindow;
+   const saved=w.document.getElementById('tasks').textContent.includes(marker);
+   report('Todo add',added);
+   report('Todo refresh persistence',saved);
+  }catch(e){report('Todo test',false,e.message)}
+
+  // Notes persistence
+  try{
+   const note=w.document.getElementById('nxNotes');
+   if(!note) throw Error('Notes field missing');
+   note.value=marker;
+   note.dispatchEvent(new w.Event('input',{bubbles:true}));
+   await loadFrame();
+   w=frame.contentWindow;
+   const saved=w.document.getElementById('nxNotes').value===marker;
+   report('Notes refresh persistence',saved);
+  }catch(e){report('Notes test',false,e.message)}
+
+  // Timer
+  try{
+   w.toggleFocusTimer();
+   const started=w.focusRunning===true;
+   w.resetFocusTimer();
+   const reset=w.focusRunning===false && w.focusSeconds===1500;
+   report('Focus timer START',started);
+   report('Focus timer RESET',reset);
+  }catch(e){report('Focus timer',false,e.message)}
+
+  // Theme
+  try{
+   const before=w.document.body.style.filter;
+   w.nxTheme();
+   const changed=w.document.body.style.filter!==before;
+   report('Theme change',changed);
+  }catch(e){report('Theme change',false,e.message)}
+
+  // Wait for API requests
+  status.textContent='Waiting for Weather and GitHub API responses...';
+  await sleep(10000);
+  w=frame.contentWindow;
+  const d2=w.document;
+  const weather=d2.getElementById('weather');
+  report('Weather API',!!weather && /Live/i.test(weather.textContent),
+   weather?weather.textContent:'Weather element missing');
+  const repos=d2.getElementById('repoList');
+  report('GitHub repositories',!!repos && repos.children.length>0,
+   repos?repos.children.length+' cards':'Repository list missing');
+  const stats=d2.getElementById('githubStatsStatus');
+  report('GitHub stats',!!stats && /Updated/i.test(stats.textContent),
+   stats?stats.textContent:'Status missing');
+
+  // Restore original browser data
+  w.localStorage.clear();
+  for(const [k,v] of Object.entries(original)) w.localStorage.setItem(k,v);
+  await loadFrame();
+  status.textContent='TEST FINISHED — Original localStorage restored.';
+ }catch(e){
+  status.textContent='TEST ERROR: '+e.message;
+  report('Master test',false,e.message);
+ }
+})();
+</script>
+</body>
+</html>
