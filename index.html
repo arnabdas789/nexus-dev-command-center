@@ -110,7 +110,34 @@ footer{letter-spacing:2px;color:#8da6c5}
 <body>
 <header><div class="logo">NEXUS<span>.</span></div><div class="status">● SYSTEM ONLINE</div></header>
 <main>
-<section class="hero"><div><div class="eyebrow">YOUR PERSONAL DEVELOPER HUB</div><h1>Command Center<span class="accent">.</span></h1><p>One workspace. Your entire developer universe.</p></div><div class="clock"><strong id="time">--:--:--</strong><span id="date">Loading date...</span></div></section>
+<section class="hero"><div><div class="eyebrow">YOUR PERSONAL DEVELOPER HUB</div><h1>Command Center<span class="accent">.</span></h1><p>One workspace. Your entire developer universe.</p></div><div class="clock"><strong id="time">--:--:--</strong><span id="date">Loading date...</span></div>
+<div class="card" id="nxProfile" style="grid-column:1/-1">
+  <div class="tag">NEXUS / PERSONAL IDENTITY</div>
+  <h3>MY PROFILE</h3>
+  <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+    <div id="nxAvatar" style="width:82px;height:82px;border-radius:50%;background:#00d9ff22;border:2px solid var(--cyan);display:grid;place-items:center;font-size:30px;font-weight:bold">A</div>
+    <div style="flex:1;min-width:180px">
+      <h2 id="nxDisplayName">Arnab Das</h2>
+      <p id="nxUsername" class="muted">@arnabdas789</p>
+      <p id="nxBio">Developer • Building with NEXUS</p>
+    </div>
+  </div>
+  <hr>
+  <input id="nxNameInput" placeholder="Display name" style="padding:10px;width:100%;box-sizing:border-box;margin:5px 0">
+  <input id="nxUserInput" placeholder="Username" style="padding:10px;width:100%;box-sizing:border-box;margin:5px 0">
+  <textarea id="nxBioInput" placeholder="Write your bio..." style="padding:10px;width:100%;box-sizing:border-box;margin:5px 0"></textarea>
+  <input id="nxAvatarInput" type="file" accept="image/*" style="margin:10px 0;max-width:100%">
+  <button type="button" onclick="nxSaveProfile()">SAVE PROFILE</button>
+  <button type="button" onclick="nxEditProfile()">EDIT PROFILE</button>
+  <p id="nxProfileStatus" aria-live="polite">Profile ready.</p>
+  <hr>
+  <div style="display:flex;gap:25px;flex-wrap:wrap">
+    <div><strong id="nxProfileTasks">0</strong><p class="muted">Total Tasks</p></div>
+    <div><strong id="nxProfileDone">0</strong><p class="muted">Completed</p></div>
+    <div><strong id="nxProfileNotes">0</strong><p class="muted">Notes characters</p></div>
+  </div>
+</div>
+</section>
 <section class="grid">
 <div class="card wide">
 <div class="tag">01 / DEVELOPER PROFILE</div><div class="profile" style="margin-top:17px"><div class="avatar">AD</div><div><h2>Arnab Das</h2><p>Full-Stack Developer · India</p><p class="accent" style="margin-top:7px">@arnabdas789</p></div></div>
@@ -709,5 +736,72 @@ document.addEventListener('keydown',e=>{
 });
 </script>
 
+<script>
+
+/* NEXUS PROFILE SYSTEM */
+function nxLoadProfile(){
+ try{
+  const p=JSON.parse(localStorage.getItem('nxProfileData')||'{}');
+  $('nxDisplayName').textContent=p.name||'Arnab Das';
+  $('nxUsername').textContent='@'+(p.username||'arnabdas789');
+  $('nxBio').textContent=p.bio||'Developer • Building with NEXUS';
+  $('nxAvatar').textContent=(p.name||'A').trim().charAt(0).toUpperCase();
+  if(p.avatar){
+   $('nxAvatar').style.backgroundImage='url('+p.avatar+')';
+   $('nxAvatar').style.backgroundSize='cover';
+   $('nxAvatar').style.backgroundPosition='center';
+   $('nxAvatar').textContent='';
+  }
+  $('nxNameInput').value=p.name||'Arnab Das';
+  $('nxUserInput').value=p.username||'arnabdas789';
+  $('nxBioInput').value=p.bio||'Developer • Building with NEXUS';
+ }catch(e){console.error('Profile load failed',e)}
+ nxProfileStats();
+}
+function nxEditProfile(){
+ $('nxNameInput').focus();
+}
+function nxSaveProfile(){
+ const name=$('nxNameInput').value.trim();
+ const username=$('nxUserInput').value.trim().replace(/^@/,'');
+ const bio=$('nxBioInput').value.trim();
+ if(!name||!username){
+  $('nxProfileStatus').textContent='Name and username are required.';
+  return;
+ }
+ const file=$('nxAvatarInput').files[0];
+ const save=avatar=>{
+  try{
+   const old=JSON.parse(localStorage.getItem('nxProfileData')||'{}');
+   localStorage.setItem('nxProfileData',JSON.stringify({
+    name,username,bio,avatar:avatar||old.avatar||''
+   }));
+   nxLoadProfile();
+   $('nxProfileStatus').textContent='Profile saved successfully!';
+  }catch(e){
+   $('nxProfileStatus').textContent='Save failed. Try a smaller profile image.';
+  }
+ };
+ if(file){
+  if(file.size>500000){
+   $('nxProfileStatus').textContent='Image must be below 500 KB.';
+   return;
+  }
+  const reader=new FileReader();
+  reader.onload=()=>save(reader.result);
+  reader.readAsDataURL(file);
+ }else save('');
+}
+function nxProfileStats(){
+ try{
+  const tasks=JSON.parse(localStorage.getItem('nexusTasks')||'[]');
+  $('nxProfileTasks').textContent=tasks.length;
+  $('nxProfileDone').textContent=tasks.filter(t=>t.done).length;
+  $('nxProfileNotes').textContent=(localStorage.getItem('nxNotes')||'').length;
+ }catch(e){}
+}
+nxLoadProfile();
+
+</script>
 </body>
 </html>
