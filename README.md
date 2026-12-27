@@ -1,33 +1,25 @@
-# 🚀 Nexus Dev Command Center
+<div align="center">
 
-🚀 **Live Demo:** https://arnabdas789.github.io/nexus-dev-command-center/
+# 🖥️ Nexus Dev Command Center
+### All-in-one developer workspace with Pomodoro, weather, GitHub stats & music
 
-![Screenshot](https://image.thum.io/get/width/800/https://arnabdas789.github.io/nexus-dev-command-center/)
+<p>
+  <a href="https://arnabdas789.github.io/nexus-dev-command-center/"><img src="https://img.shields.io/badge/Live_Demo-Launch-00C853?style=for-the-badge&logo=googlechrome&logoColor=white" /></a>
+  <a href="https://arnabdas789.github.io/arnabdas789/"><img src="https://img.shields.io/badge/ArnabX_App_Store-Explore-8B5CF6?style=for-the-badge" /></a>
+  <img src="https://img.shields.io/badge/Stack-JavaScript-GitHub_API-CSS3-0ea5e9?style=for-the-badge" />
+</p>
 
-Personal developer dashboard. Pure HTML, CSS and JavaScript.
-No framework, no build step.
+</div>
 
-## ✨ Features
-- 💬 Daily quote
-- ✅ Habit tracker
-- 📝 Quick notes, auto-saved
-- 🍅 Pomodoro timer
-- 🌦️ Live Kolkata weather
-- 🐙 Live GitHub stats
-- 📋 Todo list, auto-saved
-- 🎵 Lo-fi music
-- 🎨 Theme changer
+---
 
-## ▶️ Run
-Open `index.html` in any browser. That is it.
+### 🚀 Overview & Access
+- **Live Web App:** [https://arnabdas789.github.io/nexus-dev-command-center/](https://arnabdas789.github.io/nexus-dev-command-center/)
+- **Source Repository:** [https://github.com/arnabdas789/nexus-dev-command-center](https://github.com/arnabdas789/nexus-dev-command-center)
+- **Part of:** [31-Pillar ArnabX Open-Source Ecosystem](https://github.com/arnabdas789)
 
-## 🛠️ Built With
-- HTML5, CSS3, Vanilla JavaScript
-- Open-Meteo API for weather
-- GitHub API for stats
-- localStorage for notes and todos
+---
 
-## 👤 Author
-**Arnab Das** — [@arnabdas789](https://github.com/arnabdas789)
-
-⭐ Star this repo if you like it!
+<div align="center">
+  Built with ⚡ by <a href="https://github.com/arnabdas789">Arnab Das</a>
+</div>
